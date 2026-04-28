@@ -72,5 +72,3 @@ Reszta w `application.yaml` — w szczególności `app.enrichment`
 (batch-size, retry-interval, max-attempts) oraz `resilience4j.cityDictionary`.
 
 Schema bazy: `src/main/resources/db/migration/`.
-# measurement
-# measurement
