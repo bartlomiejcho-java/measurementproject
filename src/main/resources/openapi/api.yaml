@@ -1,0 +1,75 @@
+openapi: 3.0.3
+info:
+  title: Air Quality Measurement API
+  version: 1.0.0
+paths:
+  /api/measurement:
+    post:
+      tags: [Measurement]
+      operationId: ingestMeasurement
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/IngestMeasurementRequest' }
+      responses:
+        '202': { description: Accepted }
+        '400': { description: Validation error, content: { application/problem+json: { schema: { $ref: '#/components/schemas/ProblemDetail' } } } }
+        '409': { description: Duplicate, content: { application/problem+json: { schema: { $ref: '#/components/schemas/ProblemDetail' } } } }
+        '422': { description: Future timestamp, content: { application/problem+json: { schema: { $ref: '#/components/schemas/ProblemDetail' } } } }
+  /api/region/{regionId}/city/{cityId}/stats/1H:
+    get:
+      tags: [CityStats]
+      operationId: getCityStats1H
+      parameters:
+        - { name: regionId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: cityId,   in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/CityStats1HDto' } } } }
+        '404': { description: Not found, content: { application/problem+json: { schema: { $ref: '#/components/schemas/ProblemDetail' } } } }
+  /api/region/{regionId}/stats/5M:
+    get:
+      tags: [RegionStats]
+      operationId: getRegionStats5M
+      parameters:
+        - { name: regionId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/RegionStats5MDto' } } } }
+components:
+  schemas:
+    IngestMeasurementRequest:
+      type: object
+      required: [sensorId, cityId, PM10, CO, NO2, timestamp]
+      properties:
+        sensorId:  { type: string, format: uuid }
+        cityId:    { type: string, format: uuid }
+        PM10:      { type: string, pattern: '^[0-9]+(\.[0-9]+)?$' }
+        CO:        { type: string, pattern: '^[0-9]+(\.[0-9]+)?$' }
+        NO2:       { type: string, pattern: '^[0-9]+(\.[0-9]+)?$' }
+        timestamp: { type: integer, format: int64, minimum: 0 }
+    CityStats1HDto:
+      type: object
+      properties:
+        avgNO2LastHour:  { type: string }
+        maxNO2LastHour:  { type: string }
+        minNO2LastHour:  { type: string }
+        avgCOLastHour:   { type: string }
+        maxCOLastHour:   { type: string }
+        minCOLastHour:   { type: string }
+        avgPM10LastHour: { type: string }
+        maxPM10LastHour: { type: string }
+        minPM10LastHour: { type: string }
+    RegionStats5MDto:
+      type: object
+      required: [risingCO5MCities, risingPM105MCities]
+      properties:
+        risingCO5MCities:    { type: array, items: { type: string } }
+        risingPM105MCities:  { type: array, items: { type: string } }
+    ProblemDetail:
+      type: object
+      properties:
+        type:     { type: string }
+        title:    { type: string }
+        status:   { type: integer }
+        detail:   { type: string }
+        instance: { type: string }

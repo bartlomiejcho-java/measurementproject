@@ -1,0 +1,25 @@
+openapi: 3.0.3
+info:
+  title: European Cities Dictionary
+  version: 1.0.0
+servers:
+  - url: https://api.europeancitiesdictionary.info
+paths:
+  /cities/{cityId}:
+    get:
+      operationId: getCityById
+      parameters:
+        - { name: cityId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/CityResponse' } } } }
+        '404': { description: Not found }
+components:
+  schemas:
+    CityResponse:
+      type: object
+      required: [country, city, region, regionId]
+      properties:
+        country:  { type: string }
+        city:     { type: string }
+        region:   { type: string }
+        regionId: { type: string, format: uuid }

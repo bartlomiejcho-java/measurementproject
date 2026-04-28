@@ -73,3 +73,4 @@ Reszta w `application.yaml` — w szczególności `app.enrichment`
 
 Schema bazy: `src/main/resources/db/migration/`.
 # measurement
+# measurement

@@ -1,0 +1,28 @@
+spring:
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.quartz.QuartzAutoConfiguration
+  jpa:
+    hibernate:
+      ddl-auto: validate
+  quartz:
+    auto-startup: false
+
+app:
+  external:
+    cities-dictionary:
+      base-url: http://localhost:0
+  report:
+    output-dir: ${java.io.tmpdir}/reports-test
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      cityDictionary:
+        wait-duration-in-open-state: 1s
+        sliding-window-size: 5
+        minimum-number-of-calls: 3
+
+logging:
+  level:
+    pl.app.measurement: INFO
